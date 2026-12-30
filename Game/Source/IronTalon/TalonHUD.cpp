@@ -33,8 +33,8 @@ const TCHAR* FlightCue(const ATalonPawn& Jet)
     }
     if (State.TouchdownVz < 0 && Jet.Throttle < 0.2f)
         return TEXT("BOŞLUK  /  Frenle");
-    if (!Jet.bEngineOn) return TEXT("E  /  Motoru çalıştır");
-    if (State.Speed < 2) return TEXT("W  /  Gaz ver      A ve D  /  Yönlendir");
+    if (!Jet.bEngineOn) return TEXT("W  /  Motoru çalıştır");
+    if (State.Speed < 2) return TEXT("Fare tekerleği  /  Gaz      Z ve X  /  Yönlendir");
     if (State.Speed > 80) return TEXT("Kalkış için fareyi hafifçe yukarı yönelt");
     return nullptr;
 }
@@ -93,16 +93,27 @@ void ATalonHUD::DrawGuidance(const ATalonPawn& Aircraft, FVector2D Center)
         Stroke(Path + FVector2D(Side * 6, 0) * Unit, Path + FVector2D(Side * 19, 0) * Unit);
     }
     Stroke(Path - FVector2D(0, 6) * Unit, Path - FVector2D(0, 12) * Unit);
-    Ring(Center + FVector2D(Aircraft.AimInput.X, -Aircraft.AimInput.Y) * (148 * Unit), 11 * Unit);
+    const FVector2D Target = Center + FVector2D(Aircraft.AimInput.X, -Aircraft.AimInput.Y) * (148 * Unit);
+    Ring(Target, 11 * Unit);
+    Label(TEXT("HEDEF"), Target.X, Target.Y - 21 * Unit, 12, Ice);
+    FVector2D Nose;
+    if (PlayerOwner && PlayerOwner->ProjectWorldLocationToScreen(
+            Aircraft.GetActorLocation() + Aircraft.GetActorForwardVector() * 1000000.f, Nose, false))
+    {
+        Stroke(Nose - FVector2D(9 * Unit, 0), Nose + FVector2D(9 * Unit, 0));
+        Stroke(Nose - FVector2D(0, 9 * Unit), Nose + FVector2D(0, 9 * Unit));
+        Label(TEXT("UCAK"), Nose.X, Nose.Y + 20 * Unit, 12, Ice);
+    }
 }
 
 void ATalonHUD::DrawGuide(float Left, float Top)
 {
     static const TCHAR* Lines[] = {
-        TEXT("E                  Motor aç / kapat"),
-        TEXT("W / S            Gaz artır / azalt"),
+        TEXT("W                  Motor aç / kapat"),
+        TEXT("Fare tekeri    Gaz artır / azalt"),
         TEXT("Fare              Uçuş yönü"),
-        TEXT("A / D             Yerde yön / havada sapma"),
+        TEXT("Q / E  pitch    A / D  roll"),
+        TEXT("Z / X              Sapma / yerde yön"),
         TEXT("Boşluk          Tekerlek freni"),
         TEXT("G                  İniş takımı"),
         TEXT("V                  Kokpit / dış kamera"),
@@ -110,7 +121,7 @@ void ATalonHUD::DrawGuide(float Left, float Top)
         TEXT("R                  Yeniden başlat"),
         TEXT("F1                Rehberi kapat")
     };
-    DrawRect(Ink, Left, Top, 330 * Unit, 328 * Unit);
+    DrawRect(Ink, Left, Top, 330 * Unit, 354 * Unit);
     Label(TEXT("UÇUŞ KUMANDALARI"), Left + 18 * Unit, Top + 29 * Unit, 18, Mint, 0);
     for (int32 I = 0; I < UE_ARRAY_COUNT(Lines); ++I)
     {

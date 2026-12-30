@@ -5,6 +5,7 @@
 #include "TalonVisual.generated.h"
 
 class UProceduralMeshComponent;
+class UStaticMeshComponent;
 
 UCLASS()
 class IRONTALON_API UTalonVisual : public USceneComponent
@@ -21,6 +22,17 @@ public:
     int32 TriangleCount = 0;
 
 private:
+    bool LoadLegacyAircraft();
+
+    UPROPERTY(Transient)
+    TObjectPtr<UStaticMeshComponent> ImportedAircraft;
+
+    UPROPERTY(Transient)
+    TObjectPtr<UStaticMeshComponent> GearDownMesh;
+
+    UPROPERTY(Transient)
+    TObjectPtr<UStaticMeshComponent> GearUpMesh;
+
     UPROPERTY(Transient)
     TMap<FName, TObjectPtr<UProceduralMeshComponent>> Parts;
 

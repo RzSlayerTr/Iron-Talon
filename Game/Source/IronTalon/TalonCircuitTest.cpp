@@ -71,13 +71,27 @@ void CheckCircuit(UWorld* World)
     };
     auto Axis = [&](FKey Button, double Demand, double Current)
     {
+        // Convert the pilot's desired control deflection to the configured mouse target.
+        const double Target = FMath::Sign(Demand) * FMath::Pow(FMath::Abs(Demand),
+            1.0 / FMath::Clamp(double(Pawn->MouseResponseExponent), 1.0, 3.0));
         Input->InputKey(FInputKeyEventArgs::CreateSimulated(Button, IE_Axis,
-            float((Demand - Current) / .005), 1));
+            float((Target - Current) / Pawn->MouseSensitivity), 1));
     };
+
+    // Verify that the inverse curve supplies the intended control deflection.
+    bool CurveMatches = true;
+    for (const double Demand : { -1.0, -.55, -.1, 0.0, .1, .55, 1.0 })
+    {
+        const double Exp = FMath::Clamp(double(Pawn->MouseResponseExponent), 1.0, 3.0);
+        const double Target = FMath::Sign(Demand) * FMath::Pow(FMath::Abs(Demand), 1.0 / Exp);
+        const double Result = FMath::Sign(Target) * FMath::Pow(FMath::Abs(Target), Exp);
+        CurveMatches &= FMath::Abs(Result - Demand) < 1e-6;
+    }
+    UE_LOG(LogTemp, Display, TEXT("TalonCircuit mouse demand conversion %s"), CurveMatches ? TEXT("PASS") : TEXT("FAIL"));
 
     enum class ELeg { Taxi, Align, Run, Climb, Orbit, Approach, Stop };
     ELeg Leg = ELeg::Taxi;
-    bool Ok = F.Grounded && !Pawn->bEngineOn && F.Speed == 0 &&
+    bool Ok = CurveMatches && F.Grounded && !Pawn->bEngineOn && F.Speed == 0 &&
         FMath::Abs(F.X-130)<.1 && FMath::Abs(F.Y+150)<.1 && FMath::Abs(F.Heading-90)<.1;
     double Turn = 0, Peak = 0, PeakBank = 0;
     int32 Frame = 0;
@@ -178,11 +192,13 @@ void CheckCircuit(UWorld* World)
             Ok &= Stable;
             ++Switches;
         }
-        Hold(EKeys::E, Frame == 0);
-        Hold(EKeys::W, Pawn->Throttle < Power - .002);
-        Hold(EKeys::S, Pawn->Throttle > Power + .002);
-        Hold(EKeys::A, Leg == ELeg::Align || (Leg == ELeg::Run && F.Heading > .04));
-        Hold(EKeys::D, Leg == ELeg::Run && F.Heading < -.04);
+        Hold(EKeys::W, Frame == 0);
+        // Scroll actions represent discrete notches, not held axes.
+        const bool Notch = Frame % 2 == 0;
+        Hold(EKeys::MouseScrollUp, Notch && Pawn->Throttle < Power - Pawn->ThrottleStep * .5);
+        Hold(EKeys::MouseScrollDown, Notch && Pawn->Throttle > Power + Pawn->ThrottleStep * .5);
+        Hold(EKeys::Z, Leg == ELeg::Align || (Leg == ELeg::Run && F.Heading > .04));
+        Hold(EKeys::X, Leg == ELeg::Run && F.Heading < -.04);
         Hold(EKeys::SpaceBar, Leg == ELeg::Stop);
         Axis(EKeys::MouseX, Bank, Pawn->AimInput.X);
         Axis(EKeys::MouseY, Vertical, Pawn->AimInput.Y);

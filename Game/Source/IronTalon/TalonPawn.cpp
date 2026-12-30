@@ -11,6 +11,8 @@
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "Engine/World.h"
+#include "CollisionQueryParams.h"
 
 ATalonPawn::ATalonPawn()
 {
@@ -43,7 +45,12 @@ void ATalonPawn::AdvanceFlight(float DeltaSeconds)
 {
     constexpr double Step = 1.0 / 120.0;
     Accumulator += FMath::Clamp(double(DeltaSeconds), 0.0, 0.25);
-    const Talon::Controls Command{Throttle, AimInput.X, AimInput.Y, YawInput, BrakeInput, bEngineOn, bGearDown};
+    const auto MouseCommand = [this](double Value)
+    {
+        return FMath::Sign(Value) * FMath::Pow(FMath::Abs(Value), FMath::Clamp(double(MouseResponseExponent), 1.0, 3.0));
+    };
+    const Talon::Controls Command{Throttle, FMath::IsNearlyZero(RollKeyboard) ? MouseCommand(AimInput.X) : RollKeyboard,
+        FMath::IsNearlyZero(PitchKeyboard) ? MouseCommand(AimInput.Y) : PitchKeyboard, YawInput, BrakeInput, bEngineOn, bGearDown};
     while (Accumulator >= Step)
     {
         const double Surface = TalonLandscape::Elevation(Flight.X, Flight.Y);
@@ -55,22 +62,26 @@ void ATalonPawn::AdvanceFlight(float DeltaSeconds)
         }
         Accumulator -= Step;
     }
-    SetActorLocationAndRotation(FVector(Flight.X, Flight.Y, Flight.Z) * 100.0,
-                                FRotator(Flight.Pitch, Flight.Heading, Flight.Roll));
+    const FQuat Orientation = Flight.AirStateValid ? FQuat(Flight.Qx, Flight.Qy, Flight.Qz, Flight.Qw)
+        : FRotator(Flight.Pitch, Flight.Heading, Flight.Roll).Quaternion();
+    SetActorLocationAndRotation(FVector(Flight.X, Flight.Y, Flight.Z) * 100.0, Orientation);
 }
 
 void ATalonPawn::SetupPlayerInputComponent(UInputComponent* Input)
 {
     Super::SetupPlayerInputComponent(Input);
-    Input->BindAxis(TEXT("Throttle"));
     Input->BindAxis(TEXT("Yaw"));
     Input->BindAxis(TEXT("Brake"));
     Input->BindAxis(TEXT("AimRight"));
     Input->BindAxis(TEXT("AimUp"));
+    Input->BindAxis(TEXT("PitchKeyboard"));
+    Input->BindAxis(TEXT("RollKeyboard"));
     Input->BindAction(TEXT("FreeLook"), IE_Pressed, this, &ATalonPawn::StartLook);
     Input->BindAction(TEXT("FreeLook"), IE_Released, this, &ATalonPawn::StopLook);
     Input->BindAction(TEXT("ChangeCamera"), IE_Pressed, this, &ATalonPawn::ToggleCamera);
     Input->BindAction(TEXT("Engine"), IE_Pressed, this, &ATalonPawn::ToggleEngine);
+    Input->BindAction(TEXT("ThrottleUp"), IE_Pressed, this, &ATalonPawn::ThrottleUp);
+    Input->BindAction(TEXT("ThrottleDown"), IE_Pressed, this, &ATalonPawn::ThrottleDown);
     Input->BindAction(TEXT("Gear"), IE_Pressed, this, &ATalonPawn::ToggleGear);
     Input->BindAction(TEXT("Restart"), IE_Pressed, this, &ATalonPawn::ResetAircraft);
     Input->BindAction(TEXT("Help"), IE_Pressed, this, &ATalonPawn::ToggleHelp);
@@ -136,10 +147,10 @@ void ATalonPawn::Tick(float DeltaSeconds)
         return;
     }
 
-    const float ThrottleAxis = InputComponent->GetAxisValue(TEXT("Throttle"));
-    Throttle = FMath::Clamp(Throttle + ThrottleAxis * DeltaSeconds * 0.5f, 0.0f, 1.0f);
     YawInput = InputComponent->GetAxisValue(TEXT("Yaw"));
     BrakeInput = InputComponent->GetAxisValue(TEXT("Brake"));
+    PitchKeyboard = InputComponent->GetAxisValue(TEXT("PitchKeyboard"));
+    RollKeyboard = InputComponent->GetAxisValue(TEXT("RollKeyboard"));
 
     const FVector2D Mouse(InputComponent->GetAxisValue(TEXT("AimRight")),
                           InputComponent->GetAxisValue(TEXT("AimUp")));
@@ -152,7 +163,8 @@ void ATalonPawn::Tick(float DeltaSeconds)
     }
     else
     {
-        AimInput += Mouse * 0.005;
+        const double Sensitivity = FMath::Clamp(double(MouseSensitivity), 0.0001, 0.1);
+        AimInput += FVector2D(Mouse.X * (bInvertMouseYaw ? -1.0 : 1.0), Mouse.Y * (bInvertMousePitch ? -1.0 : 1.0)) * Sensitivity;
         AimInput = AimInput.GetClampedToMaxSize(1.0);
     }
     if (bFlightActive)
@@ -161,7 +173,7 @@ void ATalonPawn::Tick(float DeltaSeconds)
         AdvanceFlight(DeltaSeconds);
         Visual->Pose(AimInput.X, AimInput.Y, YawInput, bGearDown, bCockpit, Flight.Speed, DeltaSeconds);
         // Consume the horizontal error as the jet actually reaches the requested heading.
-        if (!Flight.Grounded && !bFreeLook && FMath::IsNearlyZero(YawInput))
+        if (!Flight.Grounded && !bFreeLook && FMath::IsNearlyZero(YawInput) && FMath::IsNearlyZero(RollKeyboard))
         {
             const double Turn = FMath::FindDeltaAngleDegrees(OldHeading, Flight.Heading);
             const double Error = AimInput.X;
@@ -232,7 +244,55 @@ void ATalonPawn::UpdateCamera()
     const FRotator View(LookOffset.Y, LookOffset.X, 0);
     const FVector Eye = bCockpit ? Visual->Pilot : FVector(-1980,0,565);
     const FRotator Sight = bCockpit ? View : View + FRotator(-9,0,0);
-    Camera->SetRelativeLocationAndRotation(bCockpit ? Eye : View.RotateVector(Eye), Sight);
+    UWorld* World = GetWorld();
+    if (bCockpit || !World || !Camera->IsRegistered())
+    {
+        bChaseCameraInitialized = false;
+        Camera->SetRelativeLocationAndRotation(bCockpit ? Eye : View.RotateVector(Eye), Sight);
+    }
+    else
+    {
+        // The old aircraft-relative offset rotates below the ground during rotation
+        // and bank. Constrain the camera in world space without moving the aircraft.
+        const FVector Anchor = GetActorLocation() + FVector(0, 0, 250);
+        FVector Desired = GetActorTransform().TransformPosition(View.RotateVector(Eye));
+        const auto AboveTerrain = [](FVector& Point)
+        {
+            const double Ground = TalonLandscape::Elevation(Point.X / 100.0, Point.Y / 100.0) * 100.0;
+            Point.Z = FMath::Max(Point.Z, Ground + 120.0);
+        };
+        AboveTerrain(Desired);
+        FHitResult Hit;
+        FCollisionQueryParams Params(SCENE_QUERY_STAT(TalonCamera), false, this);
+        if (World->SweepSingleByChannel(Hit, Anchor, Desired, FQuat::Identity,
+                ECC_Camera, FCollisionShape::MakeSphere(30.f), Params))
+        {
+            Desired = Hit.Location;
+            AboveTerrain(Desired);
+        }
+        if (!bChaseCameraInitialized)
+        {
+            ChaseCameraPosition = Desired;
+            bChaseCameraInitialized = true;
+        }
+        else
+        {
+            ChaseCameraPosition = FMath::VInterpTo(ChaseCameraPosition, Desired,
+                World->GetDeltaSeconds(), 8.f);
+            // Clamp after interpolation too, including when terrain rises suddenly.
+            AboveTerrain(ChaseCameraPosition);
+        }
+        // The interpolated position can cross an obstruction even when the
+        // desired endpoint is clear, so collision-test the actual camera too.
+        if (World->SweepSingleByChannel(Hit, Anchor, ChaseCameraPosition, FQuat::Identity,
+                ECC_Camera, FCollisionShape::MakeSphere(30.f), Params))
+        {
+            ChaseCameraPosition = Hit.Location;
+            AboveTerrain(ChaseCameraPosition);
+        }
+        Camera->SetWorldLocation(ChaseCameraPosition);
+        Camera->SetRelativeRotation(Sight);
+    }
     if (Visual->PartCount > 0)
     {
         Visual->Pose(AimInput.X, AimInput.Y, YawInput, bGearDown, bCockpit, Flight.Speed, 0.f);
@@ -242,6 +302,16 @@ void ATalonPawn::UpdateCamera()
 void ATalonPawn::ToggleEngine()
 {
     bEngineOn = !bEngineOn;
+}
+
+void ATalonPawn::ThrottleUp()
+{
+    if (!bPauseMenu) Throttle = FMath::Clamp(Throttle + FMath::Clamp(ThrottleStep, 0.01f, 1.f), 0.f, 1.f);
+}
+
+void ATalonPawn::ThrottleDown()
+{
+    if (!bPauseMenu) Throttle = FMath::Clamp(Throttle - FMath::Clamp(ThrottleStep, 0.01f, 1.f), 0.f, 1.f);
 }
 
 void ATalonPawn::ToggleGear()
@@ -263,6 +333,7 @@ void ATalonPawn::ResetAircraft()
     Smoke.Reset();
     SmokeTime = 0;
     Flight = Talon::Flight{};
+    Flight.Experimental = FParse::Param(FCommandLine::Get(), TEXT("TalonExperimentalFlight"));
     Accumulator = 0;
     if (bFlightActive)
     {

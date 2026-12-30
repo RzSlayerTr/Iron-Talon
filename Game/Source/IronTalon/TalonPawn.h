@@ -12,7 +12,7 @@ class UStaticMeshComponent;
 class UAudioComponent;
 class USoundWaveProcedural;
 
-UCLASS()
+UCLASS(config=Input)
 class IRONTALON_API ATalonPawn : public APawn
 {
     GENERATED_BODY()
@@ -37,6 +37,18 @@ public:
     float Throttle = 0.0f;
     float YawInput = 0.0f;
     float BrakeInput = 0.0f;
+    float PitchKeyboard = 0.0f;
+    float RollKeyboard = 0.0f;
+    UPROPERTY(Config, EditAnywhere, Category="Controls", meta=(ClampMin="0.0001", ClampMax="0.1"))
+    float MouseSensitivity = 0.005f;
+    UPROPERTY(Config, EditAnywhere, Category="Controls")
+    bool bInvertMouseYaw = false;
+    UPROPERTY(Config, EditAnywhere, Category="Controls")
+    bool bInvertMousePitch = false;
+    UPROPERTY(Config, EditAnywhere, Category="Controls", meta=(ClampMin="1.0", ClampMax="3.0"))
+    float MouseResponseExponent = 1.35f;
+    UPROPERTY(Config, EditAnywhere, Category="Controls", meta=(ClampMin="0.01", ClampMax="1.0"))
+    float ThrottleStep = 0.05f;
     bool bEngineOn = false;
     bool bGearDown = true;
     bool bShowHelp = false;
@@ -62,12 +74,16 @@ private:
     UPROPERTY(Transient)
     TArray<TObjectPtr<UStaticMeshComponent>> Smoke;
     float SmokeTime = 0;
+    FVector ChaseCameraPosition = FVector::ZeroVector;
+    bool bChaseCameraInitialized = false;
     void UpdateSmoke(float Seconds);
     void UpdateCamera();
     void StartLook();
     void StopLook();
     void ToggleCamera();
     void ToggleEngine();
+    void ThrottleUp();
+    void ThrottleDown();
     void ToggleGear();
     void ToggleHelp();
 };

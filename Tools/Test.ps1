@@ -1,6 +1,7 @@
 param(
     [ValidateSet('Controls','Flight','Model','Airfield','Circuit')]
     [string] $Check = 'Controls',
+    [switch] $ExperimentalFlight,
     [string] $Engine = (Join-Path $env:USERPROFILE 'Epic Games\UE_5.9\Engine')
 )
 
@@ -14,6 +15,7 @@ $Arguments = @(
     '-unattended', '-NoSplash', '-NoLiveCoding', '-NoP4', '-NoAssetRegistryCache',
     $Flag, ('-ExecCmds="IronTalon.Check' + $Check + ',Quit"'), ('-abslog="' + $Log + '"')
 )
+if ($ExperimentalFlight) { $Arguments += '-TalonExperimentalFlight' }
 $started = [DateTime]::UtcNow
 $Run = Start-Process -FilePath $Editor -ArgumentList $Arguments -WindowStyle Hidden -PassThru -Wait
 if ((Get-Item -LiteralPath $Log).LastWriteTimeUtc -lt $started -or

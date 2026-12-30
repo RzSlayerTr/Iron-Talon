@@ -1,6 +1,7 @@
 #include "TalonPawn.h"
 
-#if WITH_DEV_AUTOMATION_TESTS
+#if 0 // Preserved legacy procedural model checks.
+
 #include "TalonHUD.h"
 #include "TalonVisual.h"
 #include "Camera/CameraComponent.h"
@@ -150,5 +151,82 @@ void CheckModel(UWorld* World)
 
 FAutoConsoleCommandWithWorld ModelCheck(TEXT("IronTalon.CheckModel"), TEXT("Validate aircraft in game"),
     FConsoleCommandWithWorldDelegate::CreateStatic(&CheckModel));
+}
+#endif
+
+#if WITH_DEV_AUTOMATION_TESTS
+#include "TalonVisual.h"
+#include "Camera/CameraComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/World.h"
+#include "GameFramework/PlayerController.h"
+#include "HAL/IConsoleManager.h"
+
+namespace
+{
+void CheckImportedModel(UWorld* World)
+{
+    if (!World || !FParse::Param(FCommandLine::Get(), TEXT("TalonModelTest"))) return;
+    APlayerController* PC = World->GetFirstPlayerController();
+    ATalonPawn* Pawn = PC ? Cast<ATalonPawn>(PC->GetPawn()) : nullptr;
+    bool Ok = true;
+    auto Check = [&](bool Value, const TCHAR* Name)
+    {
+        UE_LOG(LogTemp, Display, TEXT("TalonModel %s %s"), Name, Value ? TEXT("PASS") : TEXT("FAIL"));
+        Ok &= Value;
+    };
+    if (!Pawn || !Pawn->Visual || !Pawn->Camera)
+    {
+        Check(false, TEXT("pawn"));
+        UE_LOG(LogTemp, Display, TEXT("TalonModel result FAIL"));
+        return;
+    }
+    TInlineComponentArray<UStaticMeshComponent*> Components(Pawn);
+    UStaticMeshComponent* Aircraft = nullptr;
+    for (auto* Component : Components)
+        if (Component->GetName().Contains(TEXT("ImportedF16"))) Aircraft = Component;
+    Check(Aircraft && Aircraft->GetStaticMesh() &&
+        Aircraft->GetStaticMesh()->GetPathName() == TEXT("/Game/Aircraft/F16/SM_F16_Body.SM_F16_Body"),
+        TEXT("selected asset"));
+    Check(Aircraft && Aircraft->GetCollisionEnabled() == ECollisionEnabled::NoCollision,
+        TEXT("visual collision disabled"));
+    Check(Pawn->Visual->PartCount == 3, TEXT("visual loaded"));
+    UStaticMeshComponent* Down = nullptr;
+    UStaticMeshComponent* Up = nullptr;
+    for (auto* Component : Components)
+    {
+        if (Component->GetName().Contains(TEXT("ImportedGearDown"))) Down = Component;
+        if (Component->GetName().Contains(TEXT("ImportedGearUp"))) Up = Component;
+    }
+    Pawn->Visual->Pose(0,0,0,true,false,0,0);
+    Check(Down && Up && Down->IsVisible() && !Up->IsVisible(), TEXT("gear deployed"));
+    Pawn->Visual->Pose(0,0,0,false,false,0,0);
+    Check(Down && Up && !Down->IsVisible() && Up->IsVisible(), TEXT("gear retracted"));
+    Pawn->Visual->Pose(0,0,0,true,false,0,0);
+    const Talon::Flight Initial = Pawn->Flight;
+    auto Replay = [&](bool Visible)
+    {
+        Pawn->Flight = Initial;
+        Pawn->Accumulator = 0;
+        Pawn->Throttle = .6f;
+        Pawn->bEngineOn = true;
+        Pawn->bGearDown = true;
+        Pawn->AimInput = FVector2D(.35, .1);
+        Pawn->YawInput = Pawn->BrakeInput = 0;
+        Pawn->Visual->SetVisibility(Visible, true);
+        for (int32 Frame = 0; Frame < 120; ++Frame) Pawn->AdvanceFlight(1.f / 60);
+        return Pawn->Flight;
+    };
+    const Talon::Flight A = Replay(true), B = Replay(false);
+    Pawn->Visual->SetVisibility(true, true);
+    Check(A.X != Initial.X && A.X == B.X && A.Y == B.Y && A.Z == B.Z &&
+        A.Speed == B.Speed && A.Heading == B.Heading && A.Pitch == B.Pitch &&
+        A.Roll == B.Roll && A.Grounded == B.Grounded && A.Crashed == B.Crashed,
+        TEXT("flight independent of visibility"));
+    UE_LOG(LogTemp, Display, TEXT("TalonModel result %s"), Ok ? TEXT("PASS") : TEXT("FAIL"));
+}
+FAutoConsoleCommandWithWorld ImportedModelCheck(TEXT("IronTalon.CheckModel"),
+    TEXT("Validate imported aircraft in game"), FConsoleCommandWithWorldDelegate::CreateStatic(&CheckImportedModel));
 }
 #endif

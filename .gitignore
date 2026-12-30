@@ -11,3 +11,6 @@
 /Game/Script/*.pyc
 /Tools/__pycache__/
 *.blend[0-9]
+
+# Embedded FBX texture extraction folders (copies of adjacent source textures)
+SourceArt/Aircraft/Sketchfab_F16/*.fbm/

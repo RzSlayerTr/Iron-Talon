@@ -5,6 +5,8 @@
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "ProceduralMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 
@@ -20,6 +22,45 @@ FVector JetVector(const FJetArray& V)
 }
 
 bool UTalonVisual::LoadAircraft()
+{
+    if (ImportedAircraft) return true;
+    constexpr const TCHAR* AssetPath = TEXT("/Game/Aircraft/F16/SM_F16_Body.SM_F16_Body");
+    UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, AssetPath);
+    UStaticMesh* Down = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Aircraft/F16/SM_F16_GearDown.SM_F16_GearDown"));
+    UStaticMesh* Up = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Aircraft/F16/SM_F16_GearUp.SM_F16_GearUp"));
+    if (!GetOwner() || !Mesh || !Down || !Up)
+    {
+        UE_LOG(LogTemp, Error, TEXT("Selected F16 asset missing. Body=%d GearDown=%d GearUp=%d Owner=%d (folder /Game/Aircraft/F16)"),
+            int(Mesh != nullptr), int(Down != nullptr), int(Up != nullptr), int(GetOwner() != nullptr));
+        return false;
+    }
+    ImportedAircraft = NewObject<UStaticMeshComponent>(GetOwner(), TEXT("ImportedF16"));
+    ImportedAircraft->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    ImportedAircraft->SetCanEverAffectNavigation(false);
+    ImportedAircraft->SetStaticMesh(Mesh);
+    ImportedAircraft->SetupAttachment(this);
+    // Imported mesh origin is near the airframe center; wheels rest 189 cm below it.
+    ImportedAircraft->SetRelativeLocation(FVector(0, 0, 189));
+    ImportedAircraft->RegisterComponent();
+    auto CreateGear = [&](const TCHAR* Name, UStaticMesh* Asset)
+    {
+        auto* Component = NewObject<UStaticMeshComponent>(GetOwner(), FName(Name));
+        Component->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Component->SetCanEverAffectNavigation(false);
+        Component->SetStaticMesh(Asset);
+        Component->SetupAttachment(ImportedAircraft);
+        Component->RegisterComponent();
+        return Component;
+    };
+    GearDownMesh = CreateGear(TEXT("ImportedGearDown"), Down);
+    GearUpMesh = CreateGear(TEXT("ImportedGearUp"), Up);
+    GearUpMesh->SetVisibility(false);
+    PartCount = 3;
+    Pilot = FVector(315, 0, 280);
+    return true;
+}
+
+bool UTalonVisual::LoadLegacyAircraft()
 {
     if (!Parts.IsEmpty()) return PartCount == 13 && TriangleCount == 7776;
     FString Source;
@@ -129,6 +170,8 @@ bool UTalonVisual::LoadAircraft()
 void UTalonVisual::Pose(double RollInput, double PitchInput, double YawInput, bool Gear,
                         bool Cockpit, double Speed, float DeltaTime)
 {
+    if (GearDownMesh) GearDownMesh->SetVisibility(Gear);
+    if (GearUpMesh) GearUpMesh->SetVisibility(!Gear);
     auto Rotate = [&](FName Id, double Pitch, double Yaw)
     {
         if (auto* Part = Parts.FindRef(Id).Get())
