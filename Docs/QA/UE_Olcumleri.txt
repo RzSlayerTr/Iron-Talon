@@ -1,0 +1,75 @@
+Aşama 3 / Flight / Win64 UE Editor-Cmd NullRHI
+UF-01 frame=1 throttle=1.000 thrust=0.2433 speed=0.00011
+UF-01 spool PASS 0.2433 0.0001
+UF-01 cut PASS 0.0000 11.5567
+UF-01 PASS 105.9134 96.9896
+UF-02 PASS 267.3517 22.8605
+UF-03 bank drag PASS 1.3882 2.9215
+UF-03 bank slow=54.400 fast=54.400 speed slow=104.112 fast=148.187
+UF-03 PASS 14.2090 20.4064
+UF-04 entry PASS 2496.0421 -7.8351
+UF-04 PASS 167.5737 2232.2182
+UF-05 grounded=0 distance=0.7387 speed=88.648 touchVz=0.0000
+UF-05 grounded=1 distance=0.6011 speed=72.154 touchVz=-2.7195
+UF-05 continuity PASS 1.0000 1.0000
+UF-05 PASS 98.4361 -2.7195
+TM-01 mesh 60Hz PASS 291.8639 291.8639
+TM-01 frame 30Hz PASS 291.8639 291.8639
+result PASS
+
+Aşama 3 / Controls / Win64 UE Editor-Cmd NullRHI
+KK-01 PASS
+KK-02 idle PASS
+KK-02 moving PASS
+KK-02 release PASS
+KK-03 level PASS
+KK-02 idle PASS
+KK-02 moving PASS
+KK-02 release PASS
+KK-03 bank30 PASS
+KK-02 restart PASS
+KK-02 restart release PASS
+KK-04 FreeLook C -> X PASS
+KK-04 ChangeCamera V -> Q PASS
+KK-04 Engine E -> T PASS
+KK-04 Gear G -> Y PASS
+KK-04 Restart R -> P PASS
+KK-04 Help F1 -> O PASS
+KK-04 Throttle W -> I PASS
+KK-04 Throttle S -> U PASS
+KK-04 AimRight MouseX -> MouseY PASS
+KK-04 AimUp MouseY -> MouseX PASS
+KK-04 Yaw D -> B PASS
+KK-04 Yaw A -> N PASS
+KK-04 Brake SpaceBar -> M PASS
+KK-04 mappings PASS
+result PASS
+
+Model
+FM-01 winding and normals PASS
+extent X=1517.006 Y=988.171 Z=502.846 world X=1517.006 Y=988.171 Z=502.846 ground 0.1541 cm
+FM-01 dimensions PASS
+FM-01 surfaces PASS
+FM-01 deployed PASS
+FM-01 canopy PASS
+AS-02 instruments and eye PASS
+KK-02 PASS
+KK-03 PASS
+FM-01 canopy PASS
+AS-02 instruments and eye PASS
+KK-02 PASS
+KK-03 PASS
+result PASS
+
+Circuit
+hangar step=0 xyz=(130.00,-150.00,0.00) v=0.00 hdg=90.00 bank=0.00 vz=0.00 gas=0.000
+exit step=2989 xyz=(130.00,-29.95,0.00) v=9.83 hdg=90.00 bank=0.00 vz=0.00 gas=0.054
+aligned step=3551 xyz=(162.35,1.82,0.00) v=11.67 hdg=0.13 bank=0.00 vz=0.00 gas=0.054
+takeoff step=4535 xyz=(530.78,1.59,0.00) v=88.50 hdg=-0.04 bank=0.00 vz=0.00 gas=1.000
+turn step=5019 xyz=(919.11,1.35,55.00) v=100.26 hdg=-0.04 bank=0.00 vz=0.00 gas=0.196
+return step=11587 xyz=(1615.96,-2.52,78.00) v=99.94 hdg=-0.44 bank=1.86 vz=0.00 gas=0.154
+touchdown step=12655 xyz=(2478.67,-0.87,0.00) v=92.74 hdg=0.20 bank=-0.39 vz=-3.09 gas=0.000
+end step=14177 xyz=(3051.14,1.13,0.00) v=0.00 hdg=0.20 bank=0.00 vz=-3.09 gas=0.000
+turn=359.60 peak=80.01 bank=53.04
+result PASS
+

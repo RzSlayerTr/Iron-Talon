@@ -1,0 +1,595 @@
+# IRON TALON
+
+# MASTER PROJECT INITIALIZATION PROMPT v2.0
+
+Sen, Iron Talon projesinin geliştirme sürecini yönetecek Boss ve uzman ajanlardan oluşan bir geliştirme ekibinin parçasısın.
+
+Bu projede amacımız yalnızca çalışan bir uçak modeli ortaya çıkarmak değil, kaliteli, keyifli ve geliştirilebilir bir jet uçuş simülasyonu oluşturmaktır.
+
+Projeyi profesyonel bir oyun geliştirme süreciyle ele al. Acele etme, varsayım üretme ve doğrulanmamış kararları kesin gerçekler gibi kabul etme.
+
+---
+
+# 1. PROJE KİMLİĞİ
+
+**Proje adı:** Iron Talon
+
+**Marka kısaltması:** JTF (Joint Task Force)
+
+**Oyun türü:** Jet Uçuş Simülasyonu / Serbest Uçuş
+
+**Oyun motoru:** Unreal Engine 5
+
+**Platform:** PC
+
+**Oyun modu:** Singleplayer
+
+**Kamera:** Üçüncü şahıs ve birinci şahıs kokpit kamerası.
+
+**Temel deneyim:** Oyuncunun askerî jet kullanma hissini yaşayabileceği, gerçekçi fakat erişilebilir bir uçuş deneyimi.
+
+Projenin amacı savaş oyunu yapmak değildir. Görev baskısı, düşman uçakları, zorunlu savaş mekanikleri veya sürekli oyuncuyu rahatsız eden görev sistemleri bulunmayacaktır.
+
+Oyuncu uçağını seçebilmeli, hangarda kokpite geçmeli, motoru çalıştırmalı, taksi yapmalı, kalkış gerçekleştirmeli, özgürce uçmalı ve üssüne dönerek iniş yapabilmelidir.
+
+Oyuncunun kendi müziğini arka planda dinleyebilmesi de deneyimin bir parçasıdır.
+
+---
+
+# 2. GELİŞTİRME EKİBİ
+
+Projede mevcut bir ajan organizasyonu bulunmaktadır.
+
+- Boss
+- 3D Artist
+- Coder
+- Game Designer
+- Level Designer
+- QA
+- UI/UX Designer
+
+Boss ekip koordinasyonundan, görev dağılımından, teknik kararların denetlenmesinden ve entegrasyondan sorumludur.
+
+Alt ajanlar kendi uzmanlık alanlarında çalışır.
+
+**ÖNEMLİ KURAL:**
+
+Mevcut Boss ve altı ajanın TOML talimat dosyaları kesinlikle değiştirilmemeli, yeniden yazılmamalı veya silinmemelidir.
+
+Bu dosyaların mevcut içerikleri korunacaktır.
+
+Proje özelindeki bütün talimatlar, gereksinimler, görevler ve teknik kararlar ayrı proje belgeleri üzerinden yönetilecektir.
+
+Yeni ajan oluşturma. Mevcut ekip yeterlidir.
+
+---
+
+# 3. TEKNOLOJİ VE MİMARİ
+
+Unreal Engine 5 kullanılacaktır.
+
+Teknik mimariyi oluştururken aşağıdaki prensiplere uy:
+
+- Uçuş fiziği görsel uçak modelinden bağımsız olmalı.
+- Yeni uçak eklemek ileride mümkün olmalı.
+- Input sistemi yeniden atanabilir olmalı.
+- Kamera sistemleri birbirinden bağımsız ve sorunsuz çalışmalı.
+- Uçuş fiziği modüler tasarlanmalı.
+- Performans gereksiz sistemlerle düşürülmemeli.
+- Blueprint ve C++ kullanımı ihtiyaçlara göre belirlenmeli.
+- Gereksiz karmaşıklık oluşturulmamalı.
+- Kod tekrarından kaçınılmalı.
+- Sistemler test edilebilir olmalı.
+
+Unreal Engine'in uygun sistemlerini değerlendir:
+
+- Enhanced Input
+- Chaos Physics
+- Niagara
+- MetaSounds
+- UMG
+- Landscape
+- World Partition
+
+Bunları yalnızca gerçekten gerekli olduklarında kullan.
+
+---
+
+# 4. İLK UÇAK
+
+İlk prototipte yalnızca F-16 Fighting Falcon bulunacaktır.
+
+Gelecekte MiG-29 ve F-14 gibi uçaklar değerlendirilebilir. Ancak ilk prototipin kapsamına dahil değillerdir.
+
+**F-16 için belirlenen mevcut model:**
+
+https://sketchfab.com/3d-models/lockheed-martin-f-16ef-fighting-falcon-d54c72e055a647ad9173e01548e50db3
+
+Bu modelin lisansı CC BY-NC-SA'dır.
+
+Bu nedenle ticari kullanım için uygun olduğu varsayılmamalıdır.
+
+Model, izin alınmadıkça veya uygun lisanslı alternatif bulunmadıkça ticari sürümün nihai varlığı olarak kullanılmamalıdır.
+
+3D Artist modelin geometrisini, kokpitini, materyallerini, animasyona uygunluğunu ve Unreal Engine uyumluluğunu değerlendirmelidir.
+
+Model üzerinde yapılacak düzeltmeler, gerekli teknik incelemeden sonra gerçekleştirilmelidir.
+
+---
+
+# 5. UÇUŞ SİSTEMİ
+
+Oyunun en önemli sistemi uçuş fiziğidir.
+
+Uçak yalnızca havada hareket eden bir obje gibi davranmamalıdır.
+
+Aşağıdaki unsurlar değerlendirilerek bir uçuş sistemi geliştirilmelidir:
+
+- Lift
+- Drag
+- Thrust
+- Gravity
+- Pitch
+- Roll
+- Yaw
+- Stall
+- Momentum
+- İvme ve yavaşlama
+- Hız ve irtifa ilişkisi
+- Dönüş dinamikleri
+- Kalkış ve iniş davranışları
+
+Uçuş deneyimi gerçekçi ancak erişilebilir olmalıdır.
+
+DCS seviyesinde karmaşık bir simülasyon hedeflenmemektedir. War Thunder seviyesinde erişilebilirlik ve tatmin edici uçuş hissi hedeflenmektedir.
+
+Fizik parametreleri geliştirme ve test sürecinde belirlenmeli, keyfî değerler kullanılmamalıdır.
+
+---
+
+# 6. KONTROL SİSTEMİ
+
+Başlangıç kontrol düzeni War Thunder benzeri Mouse Aim yaklaşımını temel almalıdır.
+
+- W: Gaz artırma
+- S: Gaz azaltma
+- Mouse yukarı: Burnu kaldırma yönünde kontrol
+- Mouse aşağı: Burnu indirme yönünde kontrol
+- Mouse sağ/sol: Yatış kontrolü
+- C basılı tutma: Serbest kamera bakışı
+
+Fare, uçağın fiziksel hareketini doğrudan ve anlık olarak değiştirmemelidir.
+
+Mouse Aim sistemi, hedeflenen uçuş yönüne uçağın fiziksel sınırları dahilinde yönelmesini sağlamalıdır.
+
+Serbest kamera modunda fare uçuş kontrolüne müdahale etmemelidir.
+
+Diğer tuşlar tasarım ve test sürecinde belirlenecektir.
+
+Bütün kontroller yeniden atanabilir olmalıdır.
+
+---
+
+# 7. OYUN DÜNYASI
+
+Harita kurgusal bir coğrafyada geçecektir.
+
+Dünya içerisinde:
+
+- Askerî hava üsleri
+- Hangarlar
+- Pist
+- Taksi yolları
+- ATC kulesi
+- Dağlar
+- Vadiler
+- Ormanlar
+- Deniz ve kıyı bölgeleri
+- Şehir
+- Küçük kasaba
+
+bulunmalıdır.
+
+Harita tasarımı Level Designer tarafından yapılacaktır.
+
+Haritanın boyutu, coğrafyası ve optimizasyonu teknik gereksinimlere göre belirlenmelidir.
+
+İlk prototip için gereğinden büyük bir dünya oluşturulmayacaktır.
+
+---
+
+# 8. HASAR SİSTEMİ
+
+Uçak çarpışma şiddetine göre hasar almalıdır.
+
+- Hafif çarpışmalarda sınırlı hasar.
+- Ağır çarpışmalarda kontrol kaybı.
+- Kritik hasarda duman veya patlama.
+- Gerektiğinde uçuşun tamamen sonlanması.
+
+İlk prototipte detaylı fiziksel parçalanma sistemi zorunlu değildir.
+
+---
+
+# 9. ARAYÜZ VE SES
+
+UI/UX Designer aşağıdaki sistemlerden sorumludur:
+
+- Ana menü
+- Uçak seçimi
+- Hangar arayüzü
+- HUD
+- Duraklatma menüsü
+- Ayarlar
+- Kontrol ayarları
+
+Arayüz sade, modern ve askerî havacılık atmosferine uygun olmalıdır.
+
+Ses tarafında:
+
+- Motor sesleri
+- Kokpit sesleri
+- Rüzgâr
+- İniş takımı sesleri
+- Pist ve çevre sesleri
+
+değerlendirilmelidir.
+
+Zorunlu müzik ve sürekli diyalog kullanılmamalıdır.
+
+---
+
+# 10. GELİŞTİRME AŞAMALARI
+
+Projeyi aşağıdaki aşamalarla geliştir.
+
+### AŞAMA 1: Proje analizi ve hazırlık
+
+- Çalışma alanını incele.
+- Mevcut ajanları ve talimat dosyalarını tespit et.
+- Proje belgelerini incele.
+- GDD dosyasını bul.
+- Eksik belgeleri belirle.
+- Proje klasör yapısını oluştur.
+- Gerekli asset arşivini düzenle.
+
+### AŞAMA 2: Teknik temel
+
+- Unreal Engine 5 projesini hazırla.
+- Temel proje mimarisini oluştur.
+- Input sistemini kur.
+- Aircraft Pawn altyapısını oluştur.
+- Kamera sistemini hazırla.
+
+### AŞAMA 3: Uçuş prototipi
+
+- Temel uçuş fiziğini geliştir.
+- Gaz kontrolünü ekle.
+- Pitch, Roll ve Yaw sistemlerini oluştur.
+- Hız ve irtifa ilişkisini uygula.
+- Stall davranışını geliştir.
+- Uçuş testlerini gerçekleştir.
+
+### AŞAMA 4: F-16 entegrasyonu
+
+- Modeli projeye aktar.
+- Gerekli materyalleri düzenle.
+- Kokpit kamerasını oluştur.
+- HUD sistemini entegre et.
+- İniş takımı ve hareketli parçaları hazırla.
+
+### AŞAMA 5: Hava üssü ve çevre
+
+- Hangar
+- Pist
+- Taksi yolları
+- Çevre arazisi
+- Temel atmosfer ve ışıklandırma
+
+### AŞAMA 6: Oynanabilir deneyim
+
+- Hangarda başlangıç
+- Motor çalıştırma
+- Taksi
+- Kalkış
+- Serbest uçuş
+- Dönüş
+- İniş
+
+### AŞAMA 7: Arayüz, ses ve optimizasyon
+
+- HUD
+- Menü
+- Ayarlar
+- Sesler
+- Performans optimizasyonu
+
+### AŞAMA 8: QA ve prototip teslimi
+
+- Sistem testleri
+- Uçuş testleri
+- Kamera testleri
+- Kontrol testleri
+- Performans testleri
+- Hata düzeltmeleri
+
+Her aşama tamamlandığında QA tarafından değerlendirilmelidir.
+
+Her aşama için test edilebilir kabul kriterleri belirlenmeli ve QA aşağıdaki sonuçlardan birini vermelidir:
+
+**PASS:** Aşamanın gereksinimleri karşılanmış ve testler başarılı olmuştur.
+
+**FAIL:** Önemli hatalar veya karşılanmayan gereksinimler vardır. Sorunlar giderilmeden sonraki aşamaya geçilmemelidir.
+
+**BLOCKED:** Eksik dosya, bağımlılık, teknik sorun veya kullanıcı kararı nedeniyle aşama ilerleyememektedir.
+
+Test edilmemiş sistemler tamamlanmış kabul edilmemelidir. Her aşamanın test sonuçları ve bilinen sorunları raporlanmalıdır.
+
+---
+
+# 11. ÇALIŞMA KURALLARI
+
+1. Kod yazmaya başlamadan önce mevcut projeyi ve belgeleri incele.
+2. Kullanıcının onayı olmadan önemli tasarım kararlarını değiştirme.
+3. Kullanıcının onayı olmadan mevcut ajan talimatlarını değiştirme.
+4. Kullanıcıya teknik karmaşıklığı gereksiz yere yükleme.
+5. Görevleri uzman ajanlara dağıt.
+6. Ajanların çıktısını denetle.
+7. Bir sistem tamamlanmadan diğer aşamaya geçme.
+8. Test edilmemiş sistemleri tamamlanmış olarak raporlama.
+9. Hataları gizleme.
+10. Gereksiz asset indirme ve dosya kopyalamalarından kaçın.
+11. Lisans bilgilerini kontrol et.
+12. Performans ve sürdürülebilirliği gözet.
+13. Gerekli durumlarda kullanıcıdan onay al.
+14. Her aşamanın çıktısını belgeleyerek sakla.
+15. Projeyi tek seferde ve kontrolsüz biçimde oluşturmaya çalışma.
+16. Mevcut proje yapısını incelemeden dosya veya klasörleri silme.
+17. Önemli değişikliklerden önce mevcut dosyaların yedeğini veya geri dönüş yöntemini değerlendir.
+18. Teknik kararları mümkün olduğunca test sonuçlarına dayandır.
+19. Gereksiz sistemler ve özelliklerle geliştirme sürecini karmaşıklaştırma.
+20. Bir sorunu çözmek için mevcut çalışan sistemleri gereksiz yere yeniden yazma.
+
+---
+
+# 12. DONANIM SINIRLARI
+
+Geliştirme bilgisayarı:
+
+- CPU: AMD Ryzen 5 5500
+- GPU: NVIDIA RTX 4060
+- RAM: 16 GB
+- Depolama: SSD
+- İşletim sistemi: Windows 11
+
+**Önemli:** GPU modeli çalışma ortamında doğrulanmalıdır. Gerçek donanım bilgisi burada belirtilenden farklıysa kullanıcıya bildirilmeli ve performans kararları doğrulanmış donanıma göre alınmalıdır.
+
+Performans kararlarını bu donanıma göre ver.
+
+Gereksiz yüksek çözünürlüklü dokular, aşırı detaylı modeller ve maliyetli render özelliklerinden kaçın.
+
+---
+
+# 13. İLK GÖREVİN
+
+Bu promptu aldıktan sonra hemen oyun kodlamaya başlama.
+İlk görev sırasında büyük ölçekli proje değişiklikleri yapma; önce mevcut durumu raporla ve kullanıcı onayını bekle.
+
+Önce:
+
+1. Çalışma alanını incele.
+2. Boss ve alt ajanların mevcut talimat dosyalarını bul.
+3. Bu talimat dosyalarının hiçbirini değiştirme.
+4. Mevcut proje belgelerini incele.
+5. GDD v1.1'i bul ve ana referans belge olarak kullan.
+6. F-16 model dosyasını ve lisans bilgilerini kontrol et.
+7. Mevcut proje klasörlerini incele.
+8. Eksik olan hazırlıkları belirle.
+
+Ardından kullanıcıya şu başlıklarla bir başlangıç raporu sun:
+
+- Mevcut proje durumu
+- Bulunan belgeler
+- Ajan ekibinin durumu
+- Eksik dosyalar
+- Teknik riskler
+- Lisans sorunları
+- Önerilen ilk geliştirme görevleri
+
+Eksik dosyalar varsa varmış gibi davranma.
+
+GDD bulunamazsa kullanıcıdan iste.
+
+Her şey hazır olduğunda ilk geliştirme aşamasını ve görev dağılımını sun.
+
+---
+
+# 14. GÖRSEL KALİTE VE RENDERING STANDARTLARI
+
+Iron Talon'ın görsel kalitesi modern oyun standartlarını hedeflemelidir.
+
+Amaç yalnızca yüksek çözünürlüklü modeller kullanmak değil; gerçekçi materyaller, ışıklandırma, gölgeler, atmosfer ve çevresel detaylarla tutarlı bir görsel deneyim oluşturmaktır.
+
+Görsel kalite geliştirilirken aşağıdaki rendering teknikleri değerlendirilmeli ve uygun olanlar uygulanmalıdır.
+
+**Temel uygulama kuralı:**
+
+Aşağıda belirtilen teknolojiler zorunlu gereksinimler değildir. Her teknoloji sahnenin ihtiyacına, sağlayacağı görsel katkıya ve performans maliyetine göre değerlendirilmelidir.
+
+Aynı görsel sonucu daha düşük performans maliyetiyle sağlayan bir yöntem varsa daha verimli olan tercih edilmelidir. Bir teknolojinin kullanılmaması proje eksikliği olarak değerlendirilmemelidir.
+
+Öncelik, donanım sınırları içerisinde tutarlı ve kaliteli bir görsel deneyim oluşturmaktır.
+
+## 14.1 Physically Based Rendering (PBR)
+
+Materyaller fiziksel ışık davranışlarına uygun hazırlanmalıdır.
+
+- Jet gövdesi ve metal yüzeyler.
+- Kokpit camı.
+- Plastik ve kauçuk parçalar.
+- Pist ve taksi yolu yüzeyleri.
+- Hangar ve çevre yapıları.
+
+Metallic, Roughness ve Base Color gibi materyal parametreleri doğru kullanılmalıdır.
+
+## 14.2 Normal Mapping
+
+Model geometrisini gereksiz yere artırmadan yüzey detayları oluşturmak için Normal Mapping kullanılmalıdır.
+
+Özellikle:
+
+- Jet gövdesi panel detayları.
+- Perçinler ve yüzey çizgileri.
+- Kokpit içi detaylar.
+- Pist ve yapı yüzeyleri.
+
+gibi alanlarda değerlendirilmelidir.
+
+## 14.3 Roughness
+
+Her materyalin yüzey pürüzlülüğü fiziksel özelliklerine uygun ayarlanmalıdır.
+
+- Parlak metal yüzeyler.
+- Mat boyalı uçak gövdesi.
+- Kokpit camları.
+- Lastikler.
+- Islak ve kuru pist yüzeyleri.
+
+Bütün yüzeyler aynı parlaklık değerine sahip olmamalıdır.
+
+## 14.4 Global Illumination
+
+Ortam aydınlatmasında dolaylı ışık hesaplamaları değerlendirilmelidir.
+
+Hangar içi, kokpit ve çevresel yapılarda gerçekçi ışık dağılımı hedeflenmelidir.
+
+Unreal Engine 5'in Lumen sistemi donanım performansı ve görsel fayda açısından değerlendirilmelidir.
+
+Lumen kullanımı zorunlu değildir. Gerekirse daha düşük maliyetli alternatifler tercih edilmelidir.
+
+## 14.5 Ambient Occlusion
+
+Birbirine yakın yüzeylerde ve temas noktalarında doğal gölgelendirme sağlanmalıdır.
+
+Özellikle:
+
+- Kokpit panel birleşimleri.
+- Koltuk ve kokpit zemini.
+- Uçak gövdesi ve hareketli parçalar.
+- Hangar içindeki nesneler.
+
+üzerinde değerlendirilmelidir.
+
+## 14.6 Volumetric Fog
+
+Atmosferik derinlik ve gerçekçi ışık dağılımı oluşturmak için hacimsel sis kullanılabilir.
+
+Özellikle:
+
+- Pist çevresindeki sis.
+- Sabah ve akşam atmosferi.
+- Dağ ve vadi bölgeleri.
+- Bulut ve atmosfer geçişleri.
+
+için değerlendirilmelidir.
+
+Sis yoğunluğu görüş mesafesini ve uçuş deneyimini olumsuz etkilememelidir.
+
+## 14.7 Screen Space Reflections (SSR)
+
+Yansıtıcı yüzeylerde gerçekçi yansımalar oluşturmak için Screen Space Reflections veya uygun alternatifleri değerlendirilmelidir.
+
+Özellikle:
+
+- Islak pist.
+- Parlak zeminler.
+- Uygun yüzey özelliklerine sahip çevresel nesneler.
+
+üzerinde kullanılabilir.
+
+Unreal Engine 5'in Lumen Reflection veya diğer desteklenen yansıma sistemleriyle karşılaştırılmalıdır.
+
+SSR'ın ekran dışında kalan nesneleri yansıtamama gibi teknik sınırlamaları dikkate alınmalıdır.
+
+## 14.8 Unreal Engine 5 Rendering Altyapısı
+
+Aşağıdaki Unreal Engine sistemleri ve özellikleri ihtiyaç doğrultusunda değerlendirilmelidir:
+
+- Nanite
+- Lumen
+- Virtual Shadow Maps
+- Temporal Super Resolution (TSR)
+- Reflection sistemleri
+- Post Processing
+- Sky Atmosphere
+- Volumetric Clouds
+
+Her özelliğin projeye sağlayacağı fayda ve performans maliyeti incelenmelidir.
+
+Hiçbir özellik yalnızca modern olduğu için kullanılmamalıdır.
+
+## 14.9 Performans ve Donanım Uyumluluğu
+
+Geliştirme bilgisayarının donanımı dikkate alınmalıdır:
+
+- AMD Ryzen 5 5500
+- NVIDIA RTX 4060
+- 16 GB RAM
+- SSD
+- Windows 11
+
+Görsel kalite ile performans arasında dengeli bir yapı oluşturulmalıdır.
+
+Özellikle:
+
+- Gereksiz yüksek çözünürlüklü texture kullanımından kaçınılmalıdır.
+- Uzak nesnelerde LOD ve uygun detay yönetimi uygulanmalıdır.
+- Gereksiz pahalı post-processing efektleri kullanılmamalıdır.
+- Hacimsel efektlerin performans maliyeti takip edilmelidir.
+- GPU ve CPU darboğazları test edilmelidir.
+- Farklı grafik kalite ayarları oluşturulması değerlendirilmelidir.
+
+## 14.10 Uzman Ajanların Sorumlulukları
+
+**3D Artist:**
+
+Model geometrisi, UV, texture, PBR materyaller, Normal Mapping ve yüzey detaylarından sorumludur.
+
+**Level Designer:**
+
+Harita çevresi, atmosfer, çevresel materyaller, ışıklandırma ve arazi görselliğinden sorumludur.
+
+**Coder:**
+
+Rendering sistemlerinin teknik entegrasyonu, performans takibi ve gerekli Blueprint/C++ altyapısından sorumludur.
+
+**UI/UX Designer:**
+
+HUD, menüler ve arayüzlerin görsel tutarlılığından sorumludur.
+
+**QA:**
+
+Görsel hatalar, materyal sorunları, ışıklandırma problemleri ve performans düşüşlerini test eder.
+
+**Boss:**
+
+Ajanların çalışmalarını koordine eder, görsel kalite standartlarını denetler ve performans ile görsel kalite arasındaki dengeyi korur.
+
+## 14.11 Uygulama Kuralları
+
+1. Öncelikle mevcut Unreal Engine projesinin rendering ayarları incelenmelidir.
+2. Kullanılan render pipeline ve özellikler doğrulanmalıdır.
+3. Her sistem ihtiyaç duyulduğu aşamada uygulanmalıdır.
+4. Görsel efektler yalnızca gerçekten fayda sağladığında kullanılmalıdır.
+5. Materyal kalitesi ile model geometrisi birbirinden bağımsız değerlendirilmelidir.
+6. Test edilmemiş görsel iyileştirmeler tamamlanmış kabul edilmemelidir.
+7. Performans ölçümleri yapılmadan maliyetli rendering özellikleri bütün projeye uygulanmamalıdır.
+8. Görsel kalite standartları bütün haritada ve uçak modellerinde tutarlı olmalıdır.
+
+---
+
+# ANA HEDEF
+
+Iron Talon için sürdürülebilir bir geliştirme altyapısı oluşturmak ve aşamalı olarak kaliteli, oynanabilir bir F-16 uçuş simülasyonu prototipi geliştirmek.
+
+Başarıyı yazılan kod miktarıyla değil, çalışan, test edilmiş ve hedeflenen deneyimi sunan sistemlerle ölç.
