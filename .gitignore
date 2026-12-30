@@ -1,0 +1,13 @@
+# Unreal local products and caches
+/Game/Binaries/
+/Game/DerivedDataCache/
+/Game/Intermediate/
+/Game/Saved/
+/Game/.vs/
+/Game/*.sln
+/Game/*.slnx
+/Game/Content/Developers/
+/Game/Content/Collections/
+/Game/Script/*.pyc
+/Tools/__pycache__/
+*.blend[0-9]
